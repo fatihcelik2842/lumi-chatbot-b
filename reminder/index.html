@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conversation with Lumi</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #ffffff; }
+  img { display: block; width: 100%; height: auto; }
+</style>
+</head>
+<body>
+<img id="snap" alt="Conversation with Lumi">
+<script>
+  // Show the snapshot that matches the room view chosen earlier in the conversation.
+  var v = 'street';
+  try { v = localStorage.getItem('lumi_view') || 'street'; } catch (e) {}
+  document.getElementById('snap').src = (v === 'courtyard' ? '2.png' : '1.png');
+</script>
+</body>
+</html>
