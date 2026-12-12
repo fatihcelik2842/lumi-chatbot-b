@@ -6,16 +6,44 @@
 <title>Conversation with Lumi</title>
 <style>
   html, body { margin: 0; padding: 0; background: #ffffff; }
-  img { display: block; width: 100%; max-width: 480px; height: auto; border: 1px solid #cccccc; border-radius: 8px; box-sizing: border-box; }
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 16px; line-height: 1.6; color: #000000; }
+  p { margin: 0 0 16px 0; }
+  .s { display: none; }
 </style>
 </head>
 <body>
-<img id="snap" alt="Conversation with Lumi">
+<p><strong>CONVERSATION:</strong></p>
+<div class="s" id="street">
+<p><strong>You:</strong> Hi Lumi, I’m planning a three-night break in Vilnius in April. Could you help me find a centrally located hotel with breakfast?</p>
+<p><strong>Lumi:</strong> Hello. I’m Lumi, GlobeWay Travel’s GenAI travel agent—not a human travel agent.</p>
+<p>Which room view would you prefer?</p>
+<p><strong>You:</strong> Street view</p>
+<p><strong>Lumi:</strong> I can provide general guidance about hotel options.</p>
+<p>Amber Courtyard Hotel is one of the hotels listed for Vilnius. Its listing describes a central location, breakfast service, and the option to submit a request for a room with a street view. However, I cannot confirm availability or guarantee a room with a street view without live booking information.</p>
+<p><strong>You:</strong> That sounds promising. My dates are 18–21 April. What would the total cost be?</p>
+<p><strong>Lumi:</strong> According to GlobeWay Travel’s general price guide, a three-night stay with breakfast at Amber Courtyard Hotel or a similar central hotel in Vilnius averages £360 in April. This is not a live quote for your dates.</p>
+<p><strong>You:</strong> Great. Please take me to the reservation page to book Amber Courtyard Hotel for 18–21 April.</p>
+<p><strong>Lumi:</strong> I can direct you to GlobeWay Travel’s hotel-search page. From there, you can find Amber Courtyard Hotel and enter your dates and preferences.</p>
+<p>Please click End conversation.</p>
+</div>
+<div class="s" id="courtyard">
+<p><strong>You:</strong> Hi Lumi, I’m planning a three-night break in Vilnius in April. Could you help me find a centrally located hotel with breakfast?</p>
+<p><strong>Lumi:</strong> Hello. I’m Lumi, GlobeWay Travel’s GenAI travel agent—not a human travel agent.</p>
+<p>Which room view would you prefer?</p>
+<p><strong>You:</strong> Courtyard view</p>
+<p><strong>Lumi:</strong> I can provide general guidance about hotel options.</p>
+<p>Amber Courtyard Hotel is one of the hotels listed for Vilnius. Its listing describes a central location, breakfast service, and the option to submit a request for a room with a courtyard view. However, I cannot confirm availability or guarantee a room with a courtyard view without live booking information.</p>
+<p><strong>You:</strong> That sounds promising. My dates are 18–21 April. What would the total cost be?</p>
+<p><strong>Lumi:</strong> According to GlobeWay Travel’s general price guide, a three-night stay with breakfast at Amber Courtyard Hotel or a similar central hotel in Vilnius averages £360 in April. This is not a live quote for your dates.</p>
+<p><strong>You:</strong> Great. Please take me to the reservation page to book Amber Courtyard Hotel for 18–21 April.</p>
+<p><strong>Lumi:</strong> I can direct you to GlobeWay Travel’s hotel-search page. From there, you can find Amber Courtyard Hotel and enter your dates and preferences.</p>
+<p>Please click End conversation.</p>
+</div>
 <script>
-  // Show the snapshot that matches the room view chosen earlier in the conversation.
+  // Show the transcript that matches the room view chosen inside the conversation.
   var v = 'street';
   try { v = localStorage.getItem('lumi_view') || 'street'; } catch (e) {}
-  document.getElementById('snap').src = (v === 'courtyard' ? '2.png' : '1.png');
+  document.getElementById(v === 'courtyard' ? 'courtyard' : 'street').style.display = 'block';
 </script>
 </body>
 </html>
