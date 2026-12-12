@@ -514,7 +514,7 @@
             await sleep(500);
             await agentSays(GREETING);
             await agentSays(ASK_VIEW);
-            const v1 = await askView(); try { window.parent.postMessage({ lumiView: v1 }, '*'); } catch (e) {} sendHint.textContent = 'Thank you. Please continue to the next page.';
+            sendHint.textContent = 'Please choose your room view below the chat, then continue to the next page.';
             scrollToBottom();
         }
         // Page 2 (?part=2&view=...): the earlier messages are shown, then the exchange continues by itself.
