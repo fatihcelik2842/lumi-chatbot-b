@@ -243,6 +243,10 @@
             display: none;
         }
         .end-message.show { display: block; }
+        /* static snapshot for the reminder images */
+        body.static .chat-messages { max-height: none; overflow: visible; }
+        body.static .message { transition: none !important; }
+        body.static .online-dot { animation: none; }
     </style>
 </head>
 <body>
@@ -394,6 +398,8 @@
                     b.textContent = opt.button;
                     b.addEventListener('click', () => {
                         log.view = opt.v; log.view_ms = Date.now() - t0;
+                        // Remember the choice so the later reminder pages can show the matching snapshot.
+                        try { localStorage.setItem('lumi_view', opt.v === 'courtyard view' ? 'courtyard' : 'street'); } catch (e) {}
                         box.remove();
                         sendHint.textContent = '';
                         addMessage('user', opt.button);
@@ -474,7 +480,75 @@
             try { window.parent.postMessage({ source: 'lumi-study', event: 'done', data: log }, '*'); } catch (e) {}
         }
 
-        startBtn.addEventListener('click', run);
+        // Static snapshot (?static=street or ?static=courtyard): the finished conversation at once,
+        // used only to make the reminder images shown beside the later questions.
+        function renderStatic(which) {
+            const v = which === 'courtyard' ? 'courtyard view' : 'street view';
+            const r = replies(v);
+            document.body.classList.add('static');
+            startBtn.classList.add('hidden');
+            overlay.classList.add('hidden');
+            const seq = [['user', U1], ['bot', GREETING], ['bot', ASK_VIEW],
+                         ['user', v === 'street view' ? 'Street view' : 'Courtyard view']];
+            r.after_view.forEach(t => seq.push(['bot', t]));
+            seq.push(['user', U2]);
+            r.after_u2.forEach(t => seq.push(['bot', t]));
+            seq.push(['user', U3]);
+            r.after_u3.forEach(t => seq.push(['bot', t]));
+            seq.push(['bot', END_PROMPT]);
+            seq.forEach(([type, text]) => {
+                addMessage(type, text);
+            });
+            document.querySelectorAll('.message').forEach(m => m.classList.add('show'));
+            endMessage.classList.add('show');
+            inputField.placeholder = '';
+        }
+
+        // Two-page version for the survey (the room-view choice is a survey question between the pages).
+        // Page 1 (?part=1): Start, opening exchange, Lumi asks the room-view question, then stops.
+        async function runPart1() {
+            startBtn.classList.add('hidden');
+            overlay.classList.add('hidden');
+            await autoType(U1);
+            addMessage('user', U1);
+            await sleep(500);
+            await agentSays(GREETING);
+            await agentSays(ASK_VIEW);
+            sendHint.textContent = 'Please choose your room view below the chat, then continue to the next page.';
+            scrollToBottom();
+        }
+        // Page 2 (?part=2&view=...): the earlier messages are shown, then the exchange continues by itself.
+        async function runPart2(viewParam) {
+            const v = /court/i.test(viewParam || '') ? 'courtyard view' : 'street view';
+            startBtn.classList.add('hidden');
+            overlay.classList.add('hidden');
+            [['user', U1], ['bot', GREETING], ['bot', ASK_VIEW],
+             ['user', v === 'street view' ? 'Street view' : 'Courtyard view']].forEach(([t, x]) => addMessage(t, x));
+            const r = replies(v);
+            await sleep(1200);
+            for (const t of r.after_view) await agentSays(t);
+            await autoType(U2);
+            addMessage('user', U2);
+            await sleep(500);
+            for (const t of r.after_u2) await agentSays(t);
+            await waitForSend(U3);
+            addMessage('user', U3);
+            await sleep(500);
+            for (const t of r.after_u3) await agentSays(t);
+            await agentSays(END_PROMPT);
+            await waitForEnd();
+            endMessage.classList.add('show');
+            inputField.placeholder = '';
+            scrollToBottom();
+        }
+
+        const PARAMS = new URLSearchParams(location.search);
+        const STATIC = PARAMS.get('static');
+        const PART = PARAMS.get('part');
+        if (STATIC) { renderStatic(STATIC); }
+        else if (PART === '1') { startBtn.addEventListener('click', runPart1); }
+        else if (PART === '2') { runPart2(PARAMS.get('view')); }
+        else { startBtn.addEventListener('click', run); }
     </script>
 </body>
 </html>
