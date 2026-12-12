@@ -519,7 +519,7 @@
         }
         // Page 2 (?part=2&view=...): the earlier messages are shown, then the exchange continues by itself.
         async function runPart2(viewParam) {
-            const v = /court/i.test(viewParam || '') ? 'courtyard view' : 'street view';
+            const v = (/court/i.test(viewParam || '') || viewParam === '2') ? 'courtyard view' : 'street view';
             startBtn.classList.add('hidden');
             overlay.classList.add('hidden');
             [['user', U1], ['bot', GREETING], ['bot', ASK_VIEW],
